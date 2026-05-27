@@ -1,0 +1,100 @@
+#include "stm32f10x.h"
+#include"usart.h"
+
+void My_USART1_Init(void);
+int main(void)
+{
+	My_USART1_Init();
+	
+//	My_USART_SendByte(USART1, 0x78);
+	
+//	uint8_t byteArray[] = {7,8,9,1};
+//	My_USART_SendBytes(USART1, byteArray, 4);
+	
+//	My_USART_SendChar(USART1, 'a');
+	
+//	My_USART_SendString(USART1, "嘉贝莉娜 \r\n");
+	
+//	const char *strName = "Gabrielina";
+//	My_USART_Printf(USART1, "Hi, %s! Together Fight! \r\n", strName);
+	
+//	GPIO_InitTypeDef GPIO_InitStruct;
+//	
+//	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOC, ENABLE);
+//	
+//	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_13;
+//	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_Out_OD;
+//	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_2MHz;
+//	
+//	GPIO_Init(GPIOC, &GPIO_InitStruct);
+	
+	
+	
+	
+	while(1)
+	{
+//		char c = My_USART_ReceiveByte(USART1);
+//		
+//		if(c == '0')
+//		{
+//		  GPIO_WriteBit(GPIOC, GPIO_Pin_13, Bit_SET);
+//		}
+//		else if(c == '1')
+//		{
+//			GPIO_WriteBit(GPIOC, GPIO_Pin_13, Bit_RESET);
+//		}	
+		char buffer[100];
+		
+		if(My_USART_ReceiveLine(USART1, buffer, 100, LINE_SEPERATOR_CRLF, -1) == 0)
+		{
+		  My_USART_SendString(USART1, buffer);
+		}
+	}
+}
+void My_USART1_Init(void)//函数定义
+{
+
+	//初始化PA9，PA10
+  GPIO_InitTypeDef GPIO_InitStruct;//对IO口进行配置
+	
+//	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);//开启IOA口时钟
+//	
+//	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_9;//初始化9口
+//	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_AF_PP;//使用复用输出推挽
+//	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_10MHz;//最大输出速度
+//	GPIO_Init(GPIOA, &GPIO_InitStruct);//对上述内容进行初始化
+//	
+//	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);//开启时钟
+//	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_10;//初始化9口
+//	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_IPU;//使用输入上拉
+//	GPIO_Init(GPIOA, &GPIO_InitStruct);//对上述进行初始化
+	
+  RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO, ENABLE);//对重映射AFIO模块开启时钟
+	GPIO_PinRemapConfig(GPIO_Remap_USART1, ENABLE);//使USART1能够重映射；USART_Remap=1
+	
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);//开启IOB口时钟
+	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_6;//选择初始化6口
+	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_AF_PP;//使用复用输出推挽
+	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_10MHz;//最大输出速度
+	GPIO_Init(GPIOB, &GPIO_InitStruct);//初始化上述内容
+	
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);//开启IOB口时钟
+	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_7;//选择初始化7口
+	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_IPU;//使用输入上拉
+	GPIO_Init(GPIOB, &GPIO_InitStruct);//初始化上述内容
+	
+	//初始化USART1
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1,ENABLE);//开启USART1时钟
+  
+	USART_InitTypeDef USART_InitStruct;//对各项进行初始化
+	
+	USART_InitStruct.USART_BaudRate = 115200;//设置波特率
+	USART_InitStruct.USART_Mode = USART_Mode_Tx | USART_Mode_Rx;//设置数据传输方式
+	USART_InitStruct.USART_WordLength = USART_WordLength_8b;//设置数据位长度
+	USART_InitStruct.USART_StopBits = USART_StopBits_1;//设置停止位长度
+	USART_InitStruct.USART_Parity = USART_Parity_No;//设置是否校验
+	
+	USART_Init(USART1,&USART_InitStruct);//进行初始化
+	
+	USART_Cmd(USART1, ENABLE);//闭合USART总开关
+}
